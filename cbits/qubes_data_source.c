@@ -196,7 +196,8 @@ struct qubes_data_source *qubes_data_source_create(struct wl_display *display,
 		goto free_source;
 	data->refcount = 1;
 	data->size = len;
-	memcpy(data->data, (char *)ptr, (size_t)len);
+	if (len > 0)
+		memcpy(data->data, (const char *)ptr, (size_t)len);
 	source->data = data;
 
 	wlr_data_source_init(&source->inner, &qubes_data_source_impl);
