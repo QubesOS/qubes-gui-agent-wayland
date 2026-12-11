@@ -364,9 +364,9 @@ static void qubes_xwayland_surface_set_parent(struct wl_listener *listener,
 	assert(surface);
 	assert(surface == view->xwayland_surface);
 	parent = surface->parent;
-	parent_view = parent->data;
 
 	if (parent) {
+		parent_view = parent->data;
 		wlr_log(WLR_DEBUG,
 		        "Setting parent of surface %p (%dx%d) to %p (coordinates %dx%d)",
 		        view, surface->x, surface->y, parent_view, parent->x, parent->y);

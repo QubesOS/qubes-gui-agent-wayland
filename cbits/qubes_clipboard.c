@@ -2,7 +2,9 @@
 
 #include "common.h"
 
+#include <errno.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include <fcntl.h>
 #include <sys/ioctl.h>
@@ -65,11 +67,13 @@ retry:;
 	assert(clipboard_data->size <= (size_t)MAX_CLIPBOARD_MESSAGE_SIZE &&
 	       "already made array too large?");
 	if (clipboard_data->alloc <= size) {
-		size_t size = clipboard_data->size;
-		if (!(ptr = wl_array_add(
-		         clipboard_data,
-		         QUBES_MIN(size + 0xFF, (size_t)MAX_CLIPBOARD_MESSAGE_SIZE + 1))))
+		size_t const grow = QUBES_MIN(
+		   (size_t)0xFF,
+		   (size_t)MAX_CLIPBOARD_MESSAGE_SIZE + 1 - size);
+		if (!(ptr = wl_array_add(clipboard_data, grow)))
 			goto done;
+		/* wl_array_add() advances ->size; restore actual bytes read so far */
+		clipboard_data->size = size;
 		assert(ptr == (char *)clipboard_data->data + size);
 	} else {
 		ptr = (char *)clipboard_data->data + size;
